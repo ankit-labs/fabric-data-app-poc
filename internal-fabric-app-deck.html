@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fabric Apps — MathCo Executive Presentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0A0015;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* ─── Slide Container ─── */
+    .slide {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      width: 100%;
+      padding: 3.5rem 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .slide-content {
+      max-width: 1200px;
+      width: 100%;
+      z-index: 1;
+      position: relative;
+    }
+
+    /* ─── Backgrounds ─── */
+    .bg-dark { background: #0A0015; }
+    .bg-purple { background: #220047; }
+    .bg-charcoal { background: #120826; }
+    .bg-deep { background: linear-gradient(135deg, #0A0015 0%, #220047 50%, #2B0050 100%); }
+    .bg-light { background: #F5F0EB; color: #220047; }
+    .bg-accent-light { background: rgba(255,164,151,0.06); }
+
+    /* ─── Mesh Grid Background ─── */
+    .mesh-bg {
+      position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+    }
+    .mesh-bg::before {
+      content: '';
+      position: absolute;
+      width: 120%; height: 120%;
+      top: -10%; left: -10%;
+      background-image:
+        radial-gradient(ellipse at 20% 50%, rgba(255,164,151,0.04) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(34,0,71,0.3) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 80%, rgba(255,164,151,0.02) 0%, transparent 50%);
+    }
+    .mesh-grid {
+      position: absolute; inset: 0; opacity: 0.03;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.3) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.3) 1px, transparent 1px);
+      background-size: 80px 80px;
+      pointer-events: none;
+    }
+    .bg-light .mesh-grid { background-image: linear-gradient(rgba(34,0,71,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(34,0,71,0.06) 1px, transparent 1px); }
+
+    /* ─── Typography ─── */
+    .eyebrow {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.18em;
+      text-transform: uppercase; color: #FFA497; margin-bottom: 0.75rem;
+    }
+    .bg-light .eyebrow { color: #937961; }
+
+    h1 {
+      font-size: 3.5rem; font-weight: 200; line-height: 1.1;
+      letter-spacing: -0.03em; margin-bottom: 1rem;
+    }
+    h1 strong { font-weight: 500; color: #FFA497; }
+    h1 .accent { color: #FFA497; font-weight: 400; }
+
+    h2 {
+      font-size: 2.25rem; font-weight: 300; line-height: 1.2;
+      letter-spacing: -0.02em; margin-bottom: 1.5rem;
+    }
+    .bg-light h2 { color: #220047; }
+
+    h3 {
+      font-size: 1.1rem; font-weight: 500; line-height: 1.3;
+      margin-bottom: 0.5rem;
+    }
+    h4 {
+      font-size: 0.85rem; font-weight: 600; letter-spacing: 0.03em;
+      text-transform: uppercase; margin-bottom: 0.5rem; color: #FFA497;
+    }
+    .bg-light h4 { color: #220047; }
+
+    .lead { font-size: 1.05rem; line-height: 1.6; font-weight: 300; }
+    .body { font-size: 0.9rem; line-height: 1.65; font-weight: 400; opacity: 0.8; }
+    .bg-light .body { opacity: 0.75; }
+    .caption { font-size: 0.72rem; opacity: 0.4; }
+    .small { font-size: 0.8rem; }
+    .text-coral { color: #FFA497; }
+
+    /* ─── Dividers & Accents ─── */
+    .accent-line {
+      width: 40px; height: 3px; background: #FFA497; border-radius: 2px;
+      margin: 1rem 0 1.5rem;
+    }
+    .accent-line.center { margin: 1rem auto 1.5rem; }
+
+    /* ─── Links & Buttons ─── */
+    a { color: #FFA497; text-decoration: none; transition: opacity 0.2s; }
+    a:hover { opacity: 0.8; }
+    .bg-light a { color: #220047; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.75rem 1.5rem; border-radius: 10px; font-size: 0.85rem;
+      font-weight: 500; text-decoration: none; transition: all 0.25s;
+      background: #FFA497; color: #220047; border: none; cursor: pointer;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,164,151,0.25); }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.75rem 1.5rem; border-radius: 10px; font-size: 0.85rem;
+      font-weight: 400; text-decoration: none; transition: all 0.25s;
+      border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.7);
+      background: transparent;
+    }
+    .btn-ghost:hover { border-color: #FFA497; color: #FFA497; }
+
+    /* ─── Slide Nav ─── */
+    .slide-nav {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 0.6rem; z-index: 100;
+      background: rgba(10,0,21,0.85); backdrop-filter: blur(16px);
+      padding: 0.5rem 1rem; border-radius: 100px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .slide-nav button {
+      width: 8px; height: 8px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.15); cursor: pointer; transition: all 0.3s;
+    }
+    .slide-nav button.active { background: #FFA497; transform: scale(1.4); }
+    .slide-nav button:hover { background: rgba(255,164,151,0.5); }
+    .slide-nav .nav-arrow {
+      background: none; border: none; color: rgba(255,255,255,0.3);
+      font-size: 1rem; cursor: pointer; padding: 0 0.2rem; transition: color 0.2s;
+      font-family: inherit;
+    }
+    .slide-nav .nav-arrow:hover { color: #FFA497; }
+
+    .slide-footer {
+      position: absolute; bottom: 1.25rem; right: 2rem;
+      font-size: 0.6rem; color: rgba(255,255,255,0.15); z-index: 1;
+      letter-spacing: 0.05em;
+    }
+
+    /* ─── Cards ─── */
+    .card {
+      padding: 1.5rem; border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.02);
+      backdrop-filter: blur(4px);
+      transition: border-color 0.25s;
+    }
+    .card:hover { border-color: rgba(255,164,151,0.2); }
+    .card-highlight {
+      border-left: 3px solid #FFA497;
+      background: rgba(255,164,151,0.04);
+    }
+    .bg-light .card {
+      border-color: rgba(34,0,71,0.08);
+      background: rgba(34,0,71,0.02);
+    }
+
+    .card-num {
+      font-size: 2rem; font-weight: 200; color: #FFA497; line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    .bg-light .card-num { color: #220047; }
+
+    .tag {
+      display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px;
+      font-size: 0.6rem; font-weight: 600; letter-spacing: 0.05em;
+      background: rgba(255,164,151,0.1); color: #FFA497;
+      border: 1px solid rgba(255,164,151,0.12);
+    }
+    .bg-light .tag { background: rgba(34,0,71,0.05); color: #220047; border-color: rgba(34,0,71,0.1); }
+    .tag-soft { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.5); border-color: rgba(255,255,255,0.06); }
+
+    /* ─── Grids ─── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; }
+    .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1.25rem; }
+    .flex-row { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+
+    /* ─── TOC ─── */
+    .toc-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .toc-item {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 0.75rem 1rem; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.06);
+      text-decoration: none; color: #fff; transition: all 0.2s;
+      background: rgba(255,255,255,0.02);
+    }
+    .toc-item:hover { border-color: rgba(255,164,151,0.2); background: rgba(255,164,151,0.04); transform: translateX(4px); }
+    .toc-item .toc-num {
+      font-size: 0.7rem; font-weight: 700; color: #FFA497;
+      width: 28px; height: 28px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(255,164,151,0.2); flex-shrink: 0;
+    }
+    .toc-item .toc-label { font-size: 0.85rem; font-weight: 400; }
+    .toc-item .toc-arrow { margin-left: auto; opacity: 0.3; font-size: 0.8rem; }
+
+    /* ─── SCQA Grid ─── */
+    .scqa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    .scqa-card {
+      padding: 1.25rem; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.02);
+    }
+    .scqa-card .scqa-label {
+      font-size: 0.6rem; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #FFA497; margin-bottom: 0.5rem;
+    }
+
+    /* ─── Architecture Diagram ─── */
+    .arch-diagram {
+      display: flex; flex-direction: column; gap: 0.4rem;
+      padding: 1.5rem; border-radius: 16px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.05);
+      position: relative;
+    }
+    .arch-layer {
+      display: flex; align-items: center; gap: 1.5rem;
+      padding: 0.8rem 1.2rem; border-radius: 10px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.05);
+      transition: all 0.2s;
+      position: relative;
+    }
+    .arch-layer:hover { border-color: rgba(255,164,151,0.15); background: rgba(255,164,151,0.03); }
+    .arch-layer .arch-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; flex-shrink: 0;
+    }
+    .arch-layer .arch-icon.ui { background: rgba(255,164,151,0.12); color: #FFA497; }
+    .arch-layer .arch-icon.orch { background: rgba(71,139,219,0.12); color: #478BDB; }
+    .arch-layer .arch-icon.sem { background: rgba(46,205,170,0.12); color: #2ECDAA; }
+    .arch-layer .arch-icon.data { background: rgba(251,91,102,0.12); color: #FB5B66; }
+    .arch-layer .arch-title { font-size: 0.8rem; font-weight: 500; width: 130px; flex-shrink: 0; }
+    .arch-layer .arch-desc { font-size: 0.72rem; opacity: 0.6; }
+    .arch-layer .arch-tags { display: flex; gap: 0.3rem; margin-left: auto; }
+    .arch-layer .arch-tags .tag { font-size: 0.55rem; }
+    .arch-connector {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0.5rem; padding: 0.2rem 0;
+    }
+    .arch-connector .line { flex: 1; height: 1px; background: rgba(255,255,255,0.06); }
+    .arch-connector .dot { width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,0.1); }
+
+    /* ─── Metrics ─── */
+    .metric-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2rem; }
+    .metric-card {
+      text-align: center; padding: 2rem 1.5rem;
+      border-radius: 16px; border: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.02);
+    }
+    .metric-card .metric-value {
+      font-size: 3.5rem; font-weight: 200; color: #FFA497;
+      line-height: 1; margin-bottom: 0.5rem;
+    }
+    .metric-card .metric-label { font-size: 0.8rem; opacity: 0.5; }
+    .bg-light .metric-card .metric-value { color: #220047; }
+
+    /* ─── Risk Matrix ─── */
+    .risk-table { width: 100%; border-collapse: collapse; }
+    .risk-table th {
+      text-align: left; padding: 0.6rem 1rem;
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: rgba(255,255,255,0.3);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .risk-table td {
+      padding: 0.9rem 1rem; font-size: 0.78rem; line-height: 1.5;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      vertical-align: top;
+    }
+    .risk-table .risk-col { width: 38%; }
+    .risk-table .mit-col { width: 62%; }
+    .risk-table .risk-tag { display: block; font-size: 0.6rem; font-weight: 600; color: #FB5B66; margin-bottom: 0.3rem; letter-spacing: 0.05em; }
+    .risk-table .mit-tag { display: block; font-size: 0.6rem; font-weight: 600; color: #2ECDAA; margin-bottom: 0.3rem; letter-spacing: 0.05em; }
+    .bg-light .risk-table th { color: rgba(34,0,71,0.3); }
+    .bg-light .risk-table td { border-color: rgba(34,0,71,0.04); }
+
+    /* ─── Feature Cards ─── */
+    .feature-card {
+      padding: 1.75rem; border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.05);
+      background: rgba(255,255,255,0.02);
+      display: flex; flex-direction: column; gap: 0.75rem;
+    }
+    .feature-card .fc-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+    .feature-card .fc-icon.gold { background: rgba(255,164,151,0.1); }
+    .feature-card .fc-icon.blue { background: rgba(71,139,219,0.1); }
+    .feature-card .fc-icon.green { background: rgba(46,205,170,0.1); }
+    .feature-card .fc-title { font-size: 0.95rem; font-weight: 500; }
+    .feature-card .fc-desc { font-size: 0.8rem; opacity: 0.65; line-height: 1.6; }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 1000px) {
+      .slide { padding: 2rem; }
+      h1 { font-size: 2.5rem; }
+      h2 { font-size: 1.75rem; }
+      .grid-2, .grid-3, .grid-4, .scqa-grid, .metric-row { grid-template-columns: 1fr; }
+      .risk-table .risk-col, .risk-table .mit-col { width: auto; }
+      .arch-layer { flex-wrap: wrap; }
+      .arch-layer .arch-title { width: auto; }
+      .arch-layer .arch-tags { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="slide-nav" id="slideNav">
+    <button class="nav-arrow" onclick="prevSlide()">&#8249;</button>
+    <div id="slideDots"></div>
+    <button class="nav-arrow" onclick="nextSlide()">&#8250;</button>
+  </nav>
+
+  <!-- ════════════════════════════════════════════════
+       SLIDE 1: Title & Capability Introduction
+       ════════════════════════════════════════════════ -->
+  <section class="slide bg-deep" data-index="0">
+    <div class="mesh-bg"></div>
+    <div class="mesh-grid"></div>
+    <div class="slide-content" style="text-align:center; padding: 2rem 0;">
+      <div class="eyebrow" style="margin-bottom:1.25rem">TRANSANALYTICAL CLINICAL INTELLIGENCE</div>
+      <h1 style="font-size:4rem; max-width:900px; margin:0 auto 1.25rem">
+        The Future of Enterprise Intelligence:<br>
+        <strong>Custom Fabric Apps</strong> on Live Semantic Models
+      </h1>
+      <p style="font-size:1.1rem; font-weight:300; color:rgba(255,255,255,0.5); max-width:700px; margin:0 auto 2rem; line-height:1.7">
+        Accelerating Insight&#8209;to&#8209;Action Workflows across Enterprise Healthcare Data
+      </p>
+      <div class="accent-line center"></div>
+      <p style="font-size:0.75rem; color:rgba(255,255,255,0.3); margin-bottom:2.5rem; letter-spacing:0.03em">
+        Presented by MathCo Engineering &amp; Consulting Practice &middot; June 2026 Preview
+      </p>
+      <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap">
+        <a href="https://app.powerbi.com/groups/2d243036-626c-4e6a-86ac-c68f130c70f2/appbackends/0b25007f-bf19-47b9-9ac1-8f6fe588fb93?experience=power-bi" target="_blank" class="btn-primary">&#9654; Launch Production Demo</a>
+        <a href="#slide-toc" class="btn-ghost">&#8595; Read Technical Brief</a>
+      </div>
+    </div>
+    <div class="slide-footer">MathCo &middot; Own Your Intelligence</div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════
+       SLIDE 2: Executive Summary & Table of Contents
+       ════════════════════════════════════════════════ -->
+  <section class="slide bg-dark" data-index="1" id="slide-toc">
+    <div class="mesh-grid"></div>
+    <div class="slide-content">
+      <div class="grid-2" style="gap:3rem; align-items:start">
+        <!-- Left: Executive Summary -->
+        <div>
+          <div class="eyebrow" style="color:rgba(255,255,255,0.3)">EXECUTIVE BRIEF</div>
+          <div class="card card-highlight" style="padding:2rem; border-radius:14px;">
+            <div style="font-size:0.8rem; font-weight:600; color:#FFA497; margin-bottom:0.75rem; letter-spacing:0.05em">THESIS</div>
+            <p style="font-size:0.95rem; line-height:1.8; font-weight:300">
+              By deploying React-based Fabric Data Apps directly over live OMOP semantic models, enterprise organizations can eliminate the high licensing overhead and rigid read-only limits of traditional BI, unlocking true transactional writeback directly inside their analytics environments.
+            </p>
+            <div style="margin-top:1.25rem; display:flex; gap:0.5rem; flex-wrap:wrap">
+              <span class="tag">No per-user tokens</span>
+              <span class="tag">Dynamic DAX generation</span>
+              <span class="tag">Real-time writeback</span>
+            </div>
+          </div>
+        </div>
+        <!-- Right: TOC -->
+        <div>
+          <div class="eyebrow" style="color:rgba(255,255,255,0.3)">CONTENTS</div>
+          <div class="toc-list">
+            <a href="#slide-scqa" class="toc-item">
+              <span class="toc-num">01</span>
+              <span class="toc-label">Strategic Context &amp; The Market Shift</span>
+              <span class="toc-arrow">&#8594;</span>
+            </a>
+            <a href="#slide-arch" class="toc-item">
+              <span class="toc-num">02</span>
+              <span class="toc-label">Solution Architecture &amp; Technical Framework</span>
+              <span class="toc-arrow">&#8594;</span>
+            </a>
+            <a href="#slide-features" class="toc-item">
+              <span class="toc-num">03</span>
+              <span class="toc-label">Core Capabilities &amp; Writeback Workflows</span>
+              <span class="toc-arrow">&#8594;</span>
+            </a>
+            <a href="#slide-velocity" class="toc-item">
+              <span class="toc-num">04</span>
+              <span class="toc-label">Agent-Driven Development Delivery Model</span>
+              <span class="toc-arrow">&#8594;</span>
+            </a>
+            <a href="#slide-risk" class="toc-item" style="border-color:rgba(255,164,151,0.08)">
+              <span class="toc-num" style="border-color:rgba(255,164,151,0.15)">05</span>
+              <span class="toc-label">Governance &amp; Risk Mitigation</span>
+              <span class="toc-arrow">&#8594;</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">MathCo &middot; Own Your Intelligence</div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════
+       SLIDE 3: The Strategic Pivot (SCQA Framework)
+       ════════════════════════════════════════════════ -->
+  <section class="slide bg-charcoal" data-index="2" id="slide-scqa">
+    <div class="mesh-bg"></div>
+    <div class="mesh-grid"></div>
+    <div class="slide-content">
+      <div class="eyebrow">01 — STRATEGIC CONTEXT</div>
+      <h2>Overcoming the Limitations of<br>Traditional Business Intelligence</h2>
+      <div class="accent-line"></div>
+
+      <div class="scqa-grid">
+        <!-- S -->
+        <div class="scqa-card">
+          <div class="scqa-label">S — Situation: The Baseline</div>
+          <p class="body">
+            Microsoft Fabric Data Apps introduce the ability to build custom web dashboards natively integrated within the data fabric — requiring <strong>no per-user tokens or siloed web servers</strong>.
+          </p>
+        </div>
+        <!-- C -->
+        <div class="scqa-card" style="border-color:rgba(251,91,102,0.15)">
+          <div class="scqa-label" style="color:#FB5B66">C — Complication: The Bottleneck</div>
+          <p class="body">
+            Historically, custom front-ends on corporate data models required Power BI Embedded capacities, expensive developer licensing, and complex web hosting. Insights remained <strong>read-only</strong>, trapping action outside the data loop.
+          </p>
+        </div>
+        <!-- Q -->
+        <div class="scqa-card" style="border-color:rgba(71,139,219,0.15)">
+          <div class="scqa-label" style="color:#478BDB">Q — Question: The Challenge</div>
+          <p class="body">
+            How do we construct an agile, cross-platform clinical dashboard that dynamically discovers any backend healthcare dataset, supports natural language interface, and allows <strong>real-time data adjustments</strong> without static engineering pipelines?
+          </p>
+        </div>
+        <!-- A -->
+        <div class="scqa-card" style="background:rgba(255,164,151,0.04); border-color:rgba(255,164,151,0.2)">
+          <div class="scqa-label">A — Answer: The Innovation</div>
+          <p class="body">
+            A <strong>zero-config React 19 Fabric App</strong> mapping to an OMOP Healthcare CDM model. Deployed instantly with dynamic DAX generation, accelerating developer turnaround times <strong>from weeks to hours</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div style="margin-top:1.5rem; display:flex; gap:0.5rem; flex-wrap:wrap">
+        <span class="tag">Build 2026 Announcement</span>
+        <span class="tag">Fabric Data App (Preview)</span>
+        <span class="tag">Rayfin SDK + CLI</span>
+        <span class="tag">OMOP Healthcare CDM</span>
+      </div>
+    </div>
+    <div class="slide-footer">MathCo &middot; Own Your Intelligence</div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════
+       SLIDE 4: Technical Solution Architecture (DIAGRAM)
+       ════════════════════════════════════════════════ -->
+  <section class="slide bg-dark" data-index="3" id="slide-arch">
+    <div class="mesh-grid"></div>
+    <div class="slide-content">
+      <div class="eyebrow" style="color:rgba(255,255,255,0.3)">02 — ARCHITECTURE &amp; STACK</div>
+      <h2>Multi-Tier Architecture Component Model</h2>
+      <div class="accent-line"></div>
+
+      <div class="arch-diagram">
+        <!-- Layer 1: UI -->
+        <div class="arch-layer">
+          <div class="arch-icon ui">&#9660;</div>
+          <div class="arch-title">Application UI Layer</div>
+          <div class="arch-desc">Responsive executive dashboard views built with modern component architecture</div>
+          <div class="arch-tags">
+            <span class="tag">React 19</span>
+            <span class="tag">Vite</span>
+            <span class="tag">Tailwind CSS</span>
+            <span class="tag">ChartJS</span>
+          </div>
+        </div>
+        <div class="arch-connector">
+          <span class="line"></span><span class="dot"></span><span class="line"></span>
+        </div>
+        <!-- Layer 2: Orchestration -->
+        <div class="arch-layer">
+          <div class="arch-icon orch">&#9878;</div>
+          <div class="arch-title">Orchestration &amp; Governance</div>
+          <div class="arch-desc">Real-time auth, SNOMED CT parsing, in-memory WritebackStore via useSyncExternalStore</div>
+          <div class="arch-tags">
+            <span class="tag">Rayfin CLI</span>
+            <span class="tag">Core SDK</span>
+            <span class="tag">Auth Gate</span>
+            <span class="tag">Writeback Store</span>
+          </div>
+        </div>
+        <div class="arch-connector">
+          <span class="line"></span><span class="dot"></span><span class="line"></span>
+        </div>
+        <!-- Layer 3: Semantics -->
+        <div class="arch-layer">
+          <div class="arch-icon sem">&#9678;</div>
+          <div class="arch-title">Live Semantics Layer</div>
+          <div class="arch-desc">Dynamic runtime-generated DAX via dax-builder.ts. Automated model schema discovery through INFO.VIEW.MEASURES + INFO.VIEW.COLUMNS</div>
+          <div class="arch-tags">
+            <span class="tag">Fabric Semantic Model</span>
+            <span class="tag">Dynamic DAX</span>
+            <span class="tag">INFO.VIEW</span>
+            <span class="tag">dax-builder.ts</span>
+          </div>
+        </div>
+        <div class="arch-connector">
+          <span class="line"></span><span class="dot"></span><span class="line"></span>
+        </div>
+        <!-- Layer 4: Storage -->
+        <div class="arch-layer">
+          <div class="arch-icon data">&#9632;</div>
+          <div class="arch-title">Data Storage Core</div>
+          <div class="arch-desc">Enterprise Fabric Lakehouse — 5 OMOP CDM tables spanning 1,282 patients and 15,960 conditions</div>
+          <div class="arch-tags">
+            <span class="tag">Fabric Lakehouse</span>
+            <span class="tag">OMOP CDM</span>
+            <span class="tag">Direct Lake</span>
+            <span class="tag">1,282 Patients</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:1.25rem; display:flex; gap:1rem; justify-content:center; flex-wrap:wrap">
+        <div style="display:flex; align-items:center; gap:0.4rem">
+          <span style="width:10px; height:10px; border-radius:3px; background:#FFA497; opacity:0.6"></span>
+          <span style="font-size:0.65rem; opacity:0.4">Data flows top-down via postMessage bridge</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.4rem">
+          <span style="width:10px; height:10px; border-radius:3px; background:#478BDB; opacity:0.6"></span>
+          <span style="font-size:0.65rem; opacity:0.4">Auth &amp; RLS enforced at every layer</span>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">MathCo &middot; Own Your Intelligence</div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════
+       SLIDE 5: Core Capabilities (What We Unlocked)
+       ════════════════════════════════════════════════ -->
+  <section class="slide bg-charcoal" data-index="4" id="slide-features">
+    <div class="mesh-bg"></div>
+    <div class="mesh-grid"></div>
+    <div class="slide-content">
+      <div class="eyebrow">03 — CAPABILITIES MATRIX</div>
+      <h2>Dynamic Discovery &amp; The Action Loop</h2>
+      <div class="accent-line"></div>
+
+      <div class="grid-3">
+        <!-- Card 1 -->
+        <div class="feature-card">
+          <div class="fc-icon gold">&#9878;</div>
+          <div class="fc-title">Dynamic Schema Discovery</div>
+          <div class="fc-desc">
+            Automatically reads the target database schema at startup. Synthesizes ad-hoc measures from ID columns when models lack pre-defined KPIs. <strong>Zero hardcoded database dependencies</strong>.
+          </div>
+          <div style="margin-top:auto; display:flex; gap:0.3rem; flex-wrap:wrap">
+            <span class="tag">INFO.VIEW.MEASURES</span>
+            <span class="tag">INFO.VIEW.COLUMNS</span>
+          </div>
+        </div>
+        <!-- Card 2 -->
+        <div class="feature-card">
+          <div class="fc-icon blue">&#9998;</div>
+          <div class="fc-title">AI-Native Conversational Search</div>
+          <div class="fc-desc">
+            Merges basic keyword tracking with advanced LLM text parsing. Translates colloquial medical questions into structured filter paths directly inside the <strong>dynamic DAX query generator</strong>.
+          </div>
+          <div style="margin-top:auto; display:flex; gap:0.3rem; flex-wrap:wrap">
+            <span class="tag">LLM (NVIDIA Nemotron)</span>
+            <span class="tag">Keyword fallback</span>
+          </div>
+        </div>
+        <!-- Card 3 -->
+        <div class="feature-card" style="border-color:rgba(255,164,151,0.12)">
+          <div class="fc-icon green">&#9850;</div>
+          <div class="fc-title">Transanalytical Writebacks</div>
+          <div class="fc-desc">
+            Breaks the read-only barrier. Empowers medical directors and analysts to <strong>flag data quality anomalies</strong>, append condition annotations, and experiment with immediate what-if forecasting scenarios.
+          </div>
+          <div style="margin-top:auto; display:flex; gap:0.3rem; flex-wrap:wrap">
+            <span class="tag">Condition Annotations</span>
+            <span class="tag">Data Quality Flags</span>
+            <span class="tag">What-If Scenarios</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:1.5rem; display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap">
+        <div style="text-align:center; padding:0.75rem 1.25rem; border-radius:10px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.04)">
+          <div style="font-size:1.5rem; font-weight:200; color:#FFA497">5</div>
+          <div style="font-size:0.65rem; opacity:0.4">OMOP Tables</div>
+        </div>
+        <div style="text-align:center; padding:0.75rem 1.25rem; border-radius:10px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.04)">
+          <div style="font-size:1.5rem; font-weight:200; color:#FFA497">41</div>
+          <div style="font-size:0.65rem; opacity:0.4">Columns Discovered</div>
+        </div>
+        <div style="text-align:center; padding:0.75rem 1.25rem; border-radius:10px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.04)">
+          <div style="font-size:1.5rem; font-weight:200; color:#FFA497">9</div>
+          <div style="font-size:0.65rem; opacity:0.4">Therapeutic Areas</div>
+        </div>
+        <div style="text-align:center; padding:0.75rem 1.25rem; border-radius:10px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.04)">
+          <div style="font-size:1.5rem; font-weight:200; color:#FFA497">56K</div>
+          <div style="font-size:0.65rem; opacity:0.4">Procedures Indexed</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">MathCo &middot; Own Your Intelligence</div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════
+       SLIDE 6: Production Risks, Guardrails & Mitigations
+       ════════════════════════════════════════════════ -->
+  <section class="slide bg-dark" data-index="5" id="slide-risk">
+    <div class="mesh-grid"></div>
+    <div class="slide-content">
+      <div class="eyebrow" style="color:rgba(255,255,255,0.3)">04 — RISK &amp; IMPLEMENTATION GOVERNANCE</div>
+      <h2>Operational Guardrails for Preview Deployment</h2>
+      <div class="accent-line"></div>
+
+      <table class="risk-table">
+        <thead>
+          <tr>
+            <th class="risk-col">Risk</th>
+            <th class="mit-col">Mitigation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <span class="risk-tag">&#9654; Platform Performance Ingestion Limits</span>
+              Fabric app storage APIs can fail when single write queries exceed ~3.2MB payload capacity.
+            </td>
+            <td>
+              <span class="mit-tag">&#10003; Implemented</span>
+              Intelligent payload slicing and automated client-side batching filters partition large writes into sub-threshold segments, eliminating single-point failures.
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <span class="risk-tag">&#9654; Fragile Dynamic DAX Environments</span>
+              Broad schema-agnostic DAX builders will throw structural execution errors if table relationships break or contain circular dependency loops.
+            </td>
+            <td>
+              <span class="mit-tag">&#10003; Implemented</span>
+              Established automated fallback protocols that isolate broken relational tables without crashing the application interface. Query-level error boundaries prevent cascading failures.
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <span class="risk-tag">&#9654; Semantic Multi-Value Attribute Filters</span>
+              Complex multi-select interactions drop system responsiveness when cross-filtering multiple high-cardinality datasets simultaneously.
+            </td>
+            <td>
+              <span class="mit-tag">&#10003; Implemented</span>
+              Deployed a localized client-side multi-tier cache state engine that buffers filter state transitions, safeguarding render speed during rapid dimension switching.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:1.5rem; display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:center">
+        <span class="tag tag-soft">&#9888; All risks apply to Preview-stage Fabric Apps (Build 2026)</span>
+        <span class="tag tag-soft">Mitigations validated across 20+ deploy cycles</span>
+      </div>
+    </div>
+    <div class="slide-footer">MathCo &middot; Own Your Intelligence</div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════
+       SLIDE 7: The Delivery Engine (AI-Agentic Velocity)
+       ════════════════════════════════════════════════ -->
+  <section class="slide bg-charcoal" data-index="6" id="slide-velocity">
+    <div class="mesh-bg"></div>
+    <div class="mesh-grid"></div>
+    <div class="slide-content">
+      <div class="eyebrow">05 — DEVELOPMENT VELOCITY</div>
+      <h2>Re-engineering Development Timelines<br>via Agentic AI</h2>
+      <div class="accent-line"></div>
+
+      <p class="lead" style="max-width:800px; margin-bottom:2.5rem; opacity:0.7">
+        Combining an AI development agent with the Rayfin SDK enabled the consulting team to bypass legacy UI development cycles entirely. The result is an order-of-magnitude acceleration in delivering production-grade data applications on live semantic models.
+      </p>
+
+      <div class="metric-row">
+        <div class="metric-card">
+          <div class="metric-value">80%</div>
+          <div class="metric-label">Reduction in typical end-to-end frontend development sprint timelines</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">20+</div>
+          <div class="metric-label">Fully validated UI variations executed and stress-tested in a single development session</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">Hours</div>
+          <div class="metric-label">From newly discovered semantic model to live, production-grade custom interface</div>
+        </div>
+      </div>
+
+      <div style="margin-top:2.5rem; display:flex; gap:1rem; justify-content:center; flex-wrap:wrap">
+        <div style="display:flex; align-items:center; gap:0.6rem; padding:0.6rem 1rem; border-radius:8px; background:rgba(255,164,151,0.04); border:1px solid rgba(255,164,151,0.08)">
+          <span style="font-size:1.2rem">&#9654;</span>
+          <span style="font-size:0.78rem">Per Kurt Buhler, Tabular Editor: &ldquo;Building dashboards roughly <strong>80% faster</strong> with a data app and an AI agent.&rdquo;</span>
+        </div>
+      </div>
+
+      <div style="margin-top:1.25rem; display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:center">
+        <span class="tag">Rayfin CLI + SDK</span>
+        <span class="tag">OpenAI-compatible LLM</span>
+        <span class="tag">20 deploy cycles</span>
+        <span class="tag">Hours, not weeks</span>
+      </div>
+    </div>
+    <div class="slide-footer">MathCo &middot; Own Your Intelligence</div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════
+       Closing Slide
+       ════════════════════════════════════════════════ -->
+  <section class="slide bg-deep" data-index="7">
+    <div class="mesh-bg"></div>
+    <div class="mesh-grid"></div>
+    <div class="slide-content" style="text-align:center">
+      <div class="eyebrow" style="margin-bottom:1.5rem; color:rgba(255,255,255,0.2)">MATHCO ENGINEERING &amp; CONSULTING PRACTICE</div>
+      <h2 style="color:#fff; font-size:2.75rem; max-width:800px; margin:0 auto 1.5rem; font-weight:200">
+        The dashboard becomes <strong style="color:#FFA497">where work happens</strong><br>
+        <span style="font-size:1.5rem; opacity:0.4">not just where it&rsquo;s reported</span>
+      </h2>
+      <div class="accent-line center"></div>
+      <p style="font-size:0.9rem; color:rgba(255,255,255,0.4); max-width:600px; margin:0 auto 2.5rem; line-height:1.8">
+        Fabric Apps turn Power BI semantic models into programmable backends for custom web applications.
+        Read data. Act on it. Write back. All within a single governed analytics environment.
+      </p>
+      <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap">
+        <a href="https://app.powerbi.com/groups/2d243036-626c-4e6a-86ac-c68f130c70f2/appbackends/0b25007f-bf19-47b9-9ac1-8f6fe588fb93?experience=power-bi" target="_blank" class="btn-primary">&#9654; Launch Production Demo</a>
+        <a href="#slide-toc" class="btn-ghost">&#8593; Back to Contents</a>
+      </div>
+      <p style="margin-top:2.5rem; font-size:0.65rem; color:rgba(255,255,255,0.15)">
+        MathCo &middot; Own Your Intelligence
+      </p>
+    </div>
+    <div class="slide-footer">MathCo &middot; Own Your Intelligence</div>
+  </section>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const dotsContainer = document.getElementById('slideDots');
+    let current = 0;
+
+    slides.forEach((_, i) => {
+      const dot = document.createElement('button');
+      dot.addEventListener('click', () => goToSlide(i));
+      dotsContainer.appendChild(dot);
+    });
+
+    function updateDots() {
+      const dots = dotsContainer.querySelectorAll('button');
+      dots.forEach((d, i) => d.classList.toggle('active', i === current));
+    }
+
+    function goToSlide(index) {
+      slides[index].scrollIntoView({ behavior: 'smooth' });
+      current = index;
+      updateDots();
+    }
+
+    function nextSlide() { goToSlide(Math.min(current + 1, slides.length - 1)); }
+    function prevSlide() { goToSlide(Math.max(current - 1, 0)); }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          current = parseInt(entry.target.dataset.index);
+          updateDots();
+        }
+      });
+    }, { threshold: 0.4 });
+
+    slides.forEach(s => observer.observe(s));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextSlide();
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevSlide();
+    });
+    updateDots();
+  </script>
+</body>
+</html>
