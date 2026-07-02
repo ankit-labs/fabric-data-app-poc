@@ -1,0 +1,16 @@
+EVALUATE
+SUMMARIZE(
+    'Brands',
+    Brands[Id],
+    Brands[Name],
+    Brands[TherapyArea],
+    Brands[IsOwnBrand],
+    Brands[LivesCoveredPct],
+    Brands[FormularyTier],
+    Brands[RebatePct],
+    Brands[GrossPrice],
+    Brands[NetPrice],
+    Brands[PatientSharePct],
+    Brands[AnnualRevenueM]
+)
+ORDER BY Brands[AnnualRevenueM] DESC

@@ -1,0 +1,11 @@
+EVALUATE
+SUMMARIZE(
+    'QuarterlyMetrics',
+    QuarterlyMetrics[BrandId],
+    QuarterlyMetrics[Quarter],
+    QuarterlyMetrics[LivesCoveredPct],
+    QuarterlyMetrics[PatientSharePct],
+    QuarterlyMetrics[NetPrice],
+    QuarterlyMetrics[RevenueM]
+)
+ORDER BY QuarterlyMetrics[BrandId], QuarterlyMetrics[Quarter]

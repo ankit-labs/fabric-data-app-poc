@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathCo Fabric App — Internal Team Presentation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --mc-peach: #FFA497;
+            --mc-purple: #220047;
+            --mc-light-brown: #EBE3D6;
+            --mc-light-mint: #B3EEE1;
+            --mc-light-blue: #C9DEF4;
+            --mc-light-pink: #FFC5CF;
+            --mc-light-grey: #E4EAEA;
+            --mc-brown: #937961;
+            --mc-mint: #2ECDAA;
+            --mc-blue: #478BDB;
+            --mc-pink: #FB5B66;
+            --mc-grey: #7C8795;
+            --mc-black: #000000;
+            --mc-white: #FFFFFF;
+        }
+        
+        * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+        
+        .font-heading { font-weight: 300; }
+        .font-heading-medium { font-weight: 500; }
+        .font-heading-bold { font-weight: 600; }
+        .font-body { font-weight: 400; }
+        .font-label { font-weight: 500; }
+        
+        .slide {
+            width: 1920px;
+            height: 1080px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            page-break-after: always;
+        }
+        
+        .slide-title {
+            font-size: 46px;
+            line-height: 56px;
+            letter-spacing: -0.02em;
+            text-transform: capitalize;
+        }
+        
+        .slide-subtitle {
+            font-size: 24px;
+            line-height: 34px;
+            color: var(--mc-grey);
+        }
+        
+        .slide-eyebrow {
+            font-size: 13px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--mc-purple);
+            font-weight: 500;
+        }
+        
+        .text-body {
+            font-size: 17px;
+            line-height: 28px;
+        }
+        
+        .text-body-small {
+            font-size: 15px;
+            line-height: 24px;
+        }
+        
+        .neuron-grid {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(34,0,71,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(34,0,71,0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .neuron-grid-connected {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(34,0,71,0.06) 2px, transparent 2px);
+            background-size: 100% 48px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .accent-line {
+            height: 4px;
+            background: linear-gradient(90deg, var(--mc-peach), var(--mc-mint));
+            border-radius: 2px;
+        }
+        
+        .card {
+            background: var(--mc-white);
+            border: 1px solid var(--mc-light-grey);
+            border-radius: 16px;
+            padding: 32px;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            border-color: var(--mc-peach);
+            box-shadow: 0 16px 48px rgba(34,0,71,0.08);
+            transform: translateY(-4px);
+        }
+        
+        .btn-primary {
+            background: var(--mc-purple);
+            color: var(--mc-white);
+            padding: 16px 32px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 15px;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary:hover {
+            background: #1a0038;
+            transform: translateY(-2px);
+        }
+        
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        .badge-possible { background: rgba(46,205,170,0.1); color: var(--mc-mint); }
+        .badge-not-possible { background: rgba(251,91,102,0.1); color: var(--mc-pink); }
+        .badge-requirement { background: rgba(71,139,219,0.1); color: var(--mc-blue); }
+        .badge-callout { background: rgba(255,164,151,0.15); color: var(--mc-peach); }
+        
+        @media print {
+            .slide { page-break-after: always; }
+            body { margin: 0; }
+        }
+        
+        .navigation {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            z-index: 1000;
+            display: flex;
+            gap: 12px;
+        }
+        
+        .nav-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: var(--mc-white);
+            border: 1px solid var(--mc-light-grey);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 16px rgba(34,0,71,0.08);
+        }
+        
+        .nav-btn:hover {
+            border-color: var(--mc-peach);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(34,0,71,0.12);
+        }
+        
+        .slide-counter {
+            position: fixed;
+            bottom: 32px;
+            left: 32px;
+            background: var(--mc-white);
+            border: 1px solid var(--mc-light-grey);
+            padding: 12px 24px;
+            border-radius: 100px;
+            font-weight: 500;
+            color: var(--mc-purple);
+            box-shadow: 0 4px 16px rgba(34,0,71,0.08);
+        }
+        
+        .logo-mark {
+            width: 48px;
+            height: 48px;
+            background: var(--mc-purple);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 24px;
+            color: var(--mc-white);
+            letter-spacing: -0.02em;
+        }
+        
+        .grid-pattern {
+            position: absolute;
+            inset: 0;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 36v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 6V0H4v4H0v2h4v4h2V6h4V4H6z' fill='%23220047' fill-opacity='0.4'/%3E%3C/g%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="bg-[var(--mc-light-brown)]">
+    <div class="navigation">
+        <button class="nav-btn" id="prevBtn" aria-label="Previous slide">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--mc-purple);">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+        </button>
+        <button class="nav-btn" id="nextBtn" aria-label="Next slide">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--mc-purple);">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </button>
+    </div>
+    
+    <div class="slide-counter" id="slideCounter">1 / 14</div>
+
+    <!-- SLIDE 1: Title Slide -->
+    <section class="slide relative bg-[var(--mc-purple)] text-[var(--mc-white)] overflow-hidden">
+        <div class="neuron-grid-connected"></div>
+        <div class="grid-pattern"></div>
+        <div class="relative z-10 flex flex-col h-full items-center justify-center px-24">
+            <div class="logo-mark mb-8">M</div>
+            <p class="slide-eyebrow mb-6">INTERNAL TEAM PRESENTATION</p>
+            <h1 class="slide-title font-heading text-center mb-8 max-w-4xl leading-[1.1]">
+                Fabric App — Live Semantic Model Intelligence
+            </h1>
+            <p class="slide-subtitle text-center mb-12 max-w-2xl">
+                Building a supercharged brain for every decision maker — directly inside the Fabric portal
+            </p>
+            <div class="flex items-center gap-6 mb-16">
+                <span class="badge badge-callout">Own Your Intelligence</span>
+                <span class="badge" style="background: rgba(255,255,255,0.1); color: var(--mc-white);">MathCo × Microsoft Fabric</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-8 text-sm opacity-80">
+                <span>Powered by NucliOS®</span>
+                <span>•</span>
+                <span>Rayfin Auth</span>
+                <span>•</span>
+                <span>VegaVisual + DataGrid</span>
+                <span>•</span>
+                <span>DAX Auto-Generation</span>
+            </div>
+        </div>
+        <div class="absolute bottom-12 left-24 right-24 flex items-center justify-between opacity-60">
+            <span class="slide-eyebrow">CONFIDENTIAL — INTERNAL USE ONLY</span>
+            <span class="text-sm">MathCo 2026</span>
+        </div>
+    </section>
+
+    <!-- SLIDE 2: Agenda -->
+    <section class="slide relative bg-[var(--mc-white)] overflow-hidden">
+        <div class="neuron-grid"></div>
+        <div class="relative z-10 h-full p-24">
+            <div class="max-w-5xl">
+                <p class="slide-eyebrow mb-6">AGENDA</p>
+                <h2 class="slide-title font-heading mb-16">What We'll Cover Today</h2>
+                <div class="grid grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <div class="card group">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-[var(--mc-light-purple)] flex items-center justify-center group-hover:bg-[var(--mc-purple)] group-hover:text-white transition-colors">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--mc-purple);" class="group-hover:text-white">
+                                        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                        <path d="M9 9h6v6H9z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-heading-bold text-xl text-[var(--mc-purple)] mb-2">What Is Possible</h3>
+                                    <p class="text-body text-[var(--mc-grey)]">Auto-discovery, KPIs, trends, breakdowns, detail grids, natural language chat</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card group">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-[var(--mc-light-mint)] flex items-center justify-center group-hover:bg-[var(--mc-mint)] group-hover:text-white transition-colors">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--mc-mint);" class="group-hover:text-white">
+                                        <polyline points="16 18 22 12 16 6"></polyline>
+                                        <polyline points="8 6 2 12 8 18"></polyline>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-heading-bold text-xl text-[var(--mc-purple)] mb-2">Architecture Deep Dive</h3>
+                                    <p class="text-body text-[var(--mc-grey)]">Rayfin auth, postMessage proxy, schema discovery, dynamic DAX, VegaVisual</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card group">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-[var(--mc-light-pink)] flex items-center justify-center group-hover:bg-[var(--mc-pink)] group-hover:text-white transition-colors">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--mc-pink);" class="group-hover:text-white">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="15" y1="9" x2="9" y2="15"></line>
+                                        <line x1="9" y1="9" x2="9" y2="15"></line>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-heading-bold text-xl text-[var(--mc-purple)] mb-2">What Is Not Possible</h3>
+                                    <p class="text-body text-[var(--mc-grey)]">No local .pbix, no standalone mode, no mock data, no unauthorized sources</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card group">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-[var(--mc-light-blue)] flex items-center justify-center group-hover:bg-[var(--mc-blue)] group-hover:text-white transition-colors">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--mc-blue);" class="group-hover:text-white">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-heading-bold text-xl text-[var(--mc-purple)] mb-2">Agentic Approach</h3>
+                                    <p class="text-body text-[var(--mc-grey)]">Intent parsing, spec generation, ReAct pattern for autonomous analysis</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="card group">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-[var(--mc-light-grey)] flex items-center justify-center group-hover:bg-[var(--mc-grey)] group-hover:text-white transition-colors">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--mc-grey);" class="group-hover:text-white">
+                                        <path d="M9 11l3 3L22 4"></path>
+                                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-heading-bold text-xl text-[var(--mc-purple)] mb-2">Key Requirements</h3>
+                                    <p class="text-body text-[var(--mc-grey)]">Fabric workspace, semantic model, Rayfin config, LNA flags, deployment pipeline</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card group">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-[var(--mc-light-brown)] flex items-center justify-center group-hover:bg-[var(--mc-brown)] group-hover:text-white transition-colors">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--mc-brown);" class="group-hover:text-white">
+                                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1-2-2h6"></path>
+                                        <polyline points="15 3 21 3 21 9"></polyline>
+                                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-heading-bold text-xl text-[var(--mc-purple)] mb-2">Callout & Next Steps</h3>
+                                    <p class="text-body text-[var(--mc-grey)]">Demo link, team enablement, pilot program, feedback loop</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card group border-2 border-[var(--mc-peach)]">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-[var(--mc-peach)] flex items-center justify-center">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--mc-purple);">
+                                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-heading-bold text-xl text-[var(--mc-purple)] mb-2">Live Demo</h3>
+                                    <p class="text-body text-[var(--mc-grey)]">Experience the app in Fabric: <a href="https://app.powerbi.com/groups/2d243036-626c-4e6a-86ac-c68f130c70f2/appbackends/0b25007f-bf19-47b9-9ac1-8f6fe588fb93?experience=power-bi" target="_blank" class="text-[var(--mc-blue)] underline hover:text-[var(--mc-purple)]">Open Demo →</a></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 3: What Is Possible - Overview -->
+    <section class="slide relative bg-[var(--mc-white)] overflow-hidden">
+        <div class="neuron-grid"></div>
+        <div class="relative z-10 h-full p-24">
+            <div class="max-w-5xl">
+                <p class="slide-eyebrow mb-4">WHAT IS POSSIBLE</p>
+                <h2

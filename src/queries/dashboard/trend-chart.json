@@ -1,0 +1,17 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "mark": { "type": "area", "line": true, "color": "#0f6cbd" },
+  "encoding": {
+    "x": {
+      "field": "Period",
+      "type": "nominal",
+      "title": null,
+      "axis": { "labelAngle": -35 }
+    },
+    "y": {
+      "field": "Value",
+      "type": "quantitative",
+      "title": null
+    }
+  }
+}

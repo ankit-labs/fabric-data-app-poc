@@ -1,0 +1,9 @@
+EVALUATE
+SELECTCOLUMNS(
+    INFO.VIEW.MEASURES(),
+    "Table", [Table],
+    "Measure", [Name],
+    "Format", [FormatString],
+    "State", [State]
+)
+ORDER BY [Table], [Measure]

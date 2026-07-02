@@ -1,0 +1,10 @@
+activeProfile: default
+profiles:
+  default:
+    semanticModels:
+      pocModel:
+        workspaceId: me
+        itemId: 2f146340-cf85-47e8-96fb-ba17147a3f33
+      omopModel:
+        workspaceId: 2d243036-626c-4e6a-86ac-c68f130c70f2
+        itemId: 59666744-6904-4fec-94f0-d18aa04018fa

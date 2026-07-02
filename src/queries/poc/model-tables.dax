@@ -1,0 +1,6 @@
+EVALUATE
+SELECTCOLUMNS(
+    INFO.TABLES(),
+    "Table", [Name],
+    "Hidden", [IsHidden]
+)

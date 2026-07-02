@@ -1,0 +1,15 @@
+EVALUATE
+SELECTCOLUMNS(
+    FILTER(
+        INFO.VIEW.COLUMNS(),
+        NOT [IsHidden]
+            && [DataType] <> "Binary"
+            && [DataType] <> "Unknown"
+    ),
+    "Table", [Table],
+    "Column", [Name],
+    "DataType", [DataType],
+    "DataCategory", [DataCategory],
+    "Format", [FormatString]
+)
+ORDER BY [Table], [Column]

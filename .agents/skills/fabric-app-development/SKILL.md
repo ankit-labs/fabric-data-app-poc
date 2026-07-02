@@ -294,10 +294,272 @@ buildScatterQuery(xMeasure, yMeasure, dimension, topN = 50, dateRange?): string
 - **`SUMMARIZECOLUMNS`** with `KEEPFILTERS` for proper cross-filtering
 - **`TOPN`** + `ORDER BY` for sorting
 
-### 4.3 Date Range Integration
+### 4.3 CRITICAL: Date Grouping in Trend Queries
+
+**`SUMMARIZECOLUMNS` does NOT accept expressions as group-by columns.** Only base column references are allowed. This means:
+- ❌ `SUMMARIZECOLUMNS(LEFT(Table[col], 10), "Value", COUNTROWS(Table))` — **DAX error**
+- ❌ `SUMMARIZECOLUMNS(FORMAT(Table[col], "YYYY-MM"), ...)` — **DAX error**
+- ✅ `SUMMARIZECOLUMNS(Table[col], ...)` — Works (raw column)
+
+To group by month/day when the datetime column includes time components, use the **`GROUPBY` + `ADDCOLUMNS`** pattern:
+
+```dax
+EVALUATE
+TOPN(
+    24,
+    GROUPBY(
+        ADDCOLUMNS(
+            'OMOP_ConditionOccurrence',
+            "Period", LEFT('OMOP_ConditionOccurrence'[condition_start_datetime], 10)
+        ),
+        [Period],
+        "Value", COUNTX(CURRENTGROUP(), 'OMOP_ConditionOccurrence'[condition_occurrence_id])
+    ),
+    [Value], DESC
+)
+ORDER BY [Period] ASC
+```
+
+**Implementation pattern in `dax-builder.ts`:**
+```typescript
+// Detect date-like columns
+function isDateLike(column: ModelColumn): boolean {
+  const dt = column.dataType?.toLowerCase() ?? "";
+  if (dt === "datetime" || dt === "date") return true;
+  return TREND_HINTS.some(hint => column.name.toLowerCase().includes(hint));
+}
+
+// For synthetic measures with rawColumn, use COUNTX/SUMX with CURRENTGROUP()
+function xAggForMeasure(measure: ModelMeasure): string {
+  if (measure.rawColumn && measure.aggregation) {
+    const col = columnRef({ table: measure.table, name: measure.rawColumn } as ModelColumn);
+    if (measure.aggregation.toLowerCase() === "count") return `COUNTX(CURRENTGROUP(), ${col})`;
+    if (measure.aggregation.toLowerCase() === "sum") return `SUMX(CURRENTGROUP(), ${col})`;
+    // ... other aggregations
+  }
+  return measureRef(measure); // fallback for real measures
+}
+```
+
+This only applies to `buildTrendQuery` and `buildSparklineQuery`. `buildBreakdownQuery` and `buildDetailQuery` use raw column references (which work fine for string/numeric grouping).
+
+### 4.4 Date Range Integration
 ```typescript
 const { range } = useDateRange(); // { preset, from, to }
 const query = buildTrendQuery(dimension, measure, 24, range);
+```
+
+### 4.5 Filter Support
+All DAX builders accept an optional `filters: ActiveFilter[]` parameter:
+
+```typescript
+buildKpiQuery(measure, filters)       // Wraps measure in CALCULATE(measure, filter1, filter2)
+buildTrendQuery(dim, measure, 24, range, filters)  // Adds filter args to SUMMARIZECOLUMNS
+buildBreakdownQuery(dim, measure, 10, range, filters)
+buildDetailQuery(dim, measures, 50, range, filters)
+```
+
+**Filter expression generation:**
+```typescript
+// From src/lib/filter-utils.ts
+export function buildFilterArgs(filters: ActiveFilter[]): string[] {
+  return filters.filter(f => f.values.length > 0).map(f => {
+    const vals = f.values.map(v => `"${v}"`).join(", ");
+    return `${f.table}[${f.column}] IN {${vals}}`;
+  });
+}
+```
+
+- For **KPI queries**: wraps in `CALCULATE(measure, filterExpr1, filterExpr2)` — cross-table filters work via table relationships
+- For **SUMMARIZECOLUMNS queries**: filters are passed as additional arguments — rely on auto-exist behavior
+
+---
+
+## 4a. Synthetic Measures (Models With Zero Real Measures)
+
+Many models (especially OMOP CDM) have **zero measures** — only columns. Auto-generate synthetic measures:
+
+```typescript
+export function synthesizeMeasures(columns: ModelColumn[]): ModelMeasure[] {
+  return columns
+    .filter(c => c.dataType === "Integer" && c.name.endsWith("_id") && !c.name.startsWith("RowNumber"))
+    .map(c => ({
+      table: c.table,
+      name: `Total ${c.table.replace(/^OMOP_/, "").replace(/([a-z])([A-Z])/g, "$1 $2")}`,
+      rawColumn: c.name,
+      aggregation: "COUNT",       // or DISTINCTCOUNT for unique counts
+      format: "#,0",
+    }));
+}
+```
+
+**`ModelMeasure` with `rawColumn` + `aggregation`** triggers `measureRef()` to emit `COUNT(Table[Column])` instead of `[MeasureName]`. This enables time-intelligent aggregations even without model measures.
+
+---
+
+## 4aa. OMOP Healthcare CDM Patterns
+
+When connecting to an OMOP CDM semantic model, these patterns apply:
+
+### Key OMOP Table Names (prefix varies)
+```typescript
+const OMOP_TABLES = ["OMOP_Person", "OMOP_ConditionOccurrence", "OMOP_ProcedureOccurrence", 
+                     "OMOP_VisitOccurrence", "OMOP_Measurement"];
+```
+
+### Discovery Heuristics (in `buildDashboardSelections`)
+```typescript
+// Hard-code OMOP-specific column priorities:
+const conditionSource = columns.find(c => c.name === "condition_source_value" && c.table === "OMOP_ConditionOccurrence");
+const procedureDatetime = columns.find(c => c.name === "condition_start_datetime" && c.table === "OMOP_ConditionOccurrence");
+const visitDatetime = columns.find(c => c.name === "visit_start_datetime" && c.table === "OMOP_VisitOccurrence");
+
+const categoryColumn = conditionSource ?? pickCategoryColumn(columns);
+const trendColumn = procedureDatetime ?? visitDatetime ?? pickTrendColumn(columns);
+```
+
+### Synthetic Measures Priority Order
+```typescript
+const priorityOrder = ["Total Conditions", "Total Procedures", "Total Patients", "Total Visits"];
+```
+
+### Gender Filter Column
+```typescript
+const genderCol = columns.find(c => c.name.toLowerCase().includes("gender") && c.table === "OMOP_Person");
+// Column: gender_source_value, values: "MALE" / "FEMALE"
+```
+
+### Known Gotchas
+- **Zero model measures** — Always use `synthesizeMeasures()` fallback
+- **Condition/procedure names** — Are SNOMED CT JSON strings, not plain text
+- **Dates stored as text** — `condition_start_datetime` etc. are Text type, not DateTime
+- **No calendar/date table** — Time intelligence functions may not work; use string-based date extraction
+- **year_of_birth** — May contain 0 for unknown values; handle in age calculations
+
+---
+
+## 4b. DAX-Level Filter System
+
+### Architecture
+- **`FilterContext`** (`src/hooks/use-filters.tsx`) — provides `activeFilters`, `availableFilters`, `toggleFilter`, `clearAll`
+- **`FilterDefinition`** — describes a filterable dimension: `{ id, label, table, column, options[] }`
+- **`ActiveFilter`** — current state: `{ id, label, table, column, values[] }`
+- **`FilterPanel`** (`src/components/dashboard/FilterPanel.tsx`) — popup with toggle buttons
+
+### Two Filter Types
+
+| Type | Mechanism | Applies To |
+|------|-----------|------------|
+| **DAX-level** | Injects `Table[Column] IN {values}` into DAX queries | KPI cards, trend charts, breakdown charts, detail grid |
+| **Client-side** | Post-filters chart data after query execution | DiseaseBurden, ProcedureUtilization, BreakdownChart labels |
+
+### CRITICAL: Filter initialization
+`useState` lazy initializer runs on first render when schema is still loading (`columns = []`). Always use **`useEffect`** to populate filter state when columns become available:
+
+```typescript
+const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
+
+useEffect(() => {
+  const genderCol = columns.find(c => c.name.toLowerCase().includes("gender"));
+  setActiveFilters(prev => {
+    if (prev.some(f => f.id === "gender")) return prev;
+    return [...prev, { id: "gender", label: "Gender", table: genderCol.table, column: genderCol.name, values: [] }];
+  });
+}, [columns]);
+```
+
+### Adding Filter Button to Header
+```tsx
+import { Filter } from "lucide-react";
+
+<button onClick={onFilter} className={cn(filterActive && "border-primary text-primary")}>
+  <Filter className="icon-size-200" />
+  <span>Filters</span>
+  {filterActive && <span className="rounded-full bg-primary">!</span>}
+</button>
+```
+
+### Client-Side Filter Example (Condition Category)
+```typescript
+const categoryFilter = activeFilters.find(f => f.id === "conditionCategory");
+const allowed = categoryFilter?.values ?? [];
+
+const grouped = rows.filter(([json]) => {
+  const name = simplifyConditionName(extractSnomedDisplayName(json));
+  const group = classifyDisease(name);
+  return allowed.length === 0 || allowed.includes(group.label);
+});
+```
+
+---
+
+## 4c. SNOMED CT & Business Label Handling
+
+### SNOMED CT JSON Structure
+The OMOP model stores condition/procedure names as JSON strings:
+```json
+[{"text": "Viral sinusitis (disorder)", "coding": [{"display": "Viral sinusitis"}]}]
+```
+
+Extract display names:
+```typescript
+export function extractSnomedDisplayName(sourceValue: string): string {
+  try {
+    const parsed = JSON.parse(sourceValue);
+    const text = parsed.text ?? parsed[0]?.text;
+    if (text) return text;
+    const display = parsed.coding?.[0]?.display ?? parsed[0]?.coding?.[0]?.display;
+    if (display) return display;
+    return sourceValue;
+  } catch {
+    return sourceValue || "Unknown";
+  }
+}
+```
+
+### `displayLabel()` function pattern
+Used in TrendChart and BreakdownChart to show business names instead of raw column names:
+```typescript
+function displayLabel(column: ModelColumn): string {
+  if (column.name.includes("condition_start")) return "Condition Start Date";
+  if (column.name.includes("procedure_source")) return "Procedure Type";
+  if (column.name.includes("gender")) return "Gender";
+  // ... more mappings
+  return column.name.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+}
+```
+
+### Disease Classification
+```typescript
+export const DISEASE_GROUPS = [
+  { label: "Cardiovascular", keywords: ["heart", "stroke", "hypertension", ...], color: "#FB5B66" },
+  { label: "Respiratory", keywords: ["sinusitis", "pharyngitis", "asthma", ...], color: "#478BDB" },
+  // ...
+  { label: "Other", keywords: [], color: "#7C8795" },
+];
+
+export function classifyDisease(displayName: string): DiseaseGroup {
+  const lower = displayName.toLowerCase();
+  for (const group of DISEASE_GROUPS) {
+    if (group.label === "Other") continue;
+    if (group.keywords.some(kw => lower.includes(kw))) return group;
+  }
+  return DISEASE_GROUPS[DISEASE_GROUPS.length - 1];
+}
+```
+
+### Applying SNOMED CT in BreakdownChart
+When rendering a BreakdownChart with `condition_source_value` or `procedure_source_value`:
+```typescript
+const chartData = useMemo(() => {
+  const dt = mapBreakdownTable(data.table, dimension, measure);
+  const isSourceColumn = dimension.name.includes("condition_source") || dimension.name.includes("procedure_source");
+  if (!isSourceColumn) return dt;
+  return {
+    ...dt,
+    rows: dt.rows.map(row => [simplifyConditionName(extractSnomedDisplayName(String(row[0]))), ...row.slice(1)]),
+  };
+}, [data, dimension, measure]);
 ```
 
 ---
@@ -466,9 +728,45 @@ generateSpec({ chartType, x, y, color, size }): VisualizationSpec
 - **ChatVisualResult** — Renders KPI, VegaVisual chart, or DataGrid based on intent
 - **ChatMessage** — User/assistant message bubbles with suggested questions
 
-### 9.4 Extension Points
+### 9.4 LLM Integration (Optional)
+For AI-powered chat responses (beyond keyword-based intent parsing):
+
+**`src/lib/llm-service.ts`** — OpenAI-compatible client:
+```typescript
+export async function queryLlm(messages: Message[]): Promise<LlmResponse> {
+  const proxyBaseUrl = import.meta.env.VITE_RAYFIN_LLM_PROXY || "";
+  const directUrl = import.meta.env.VITE_RAYFIN_LLM_ENDPOINT;
+  const apiKey = import.meta.env.VITE_RAYFIN_LLM_API_KEY;
+  const model = import.meta.env.VITE_RAYFIN_LLM_MODEL;
+
+  const url = proxyBaseUrl ? `${proxyBaseUrl}/v1/chat/completions` : `${directUrl}/v1/chat/completions`;
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${apiKey}`,
+  };
+
+  const response = await fetch(url, { method: "POST", headers, body: JSON.stringify({ model, messages }) });
+  // Parse structured intent + natural language response
+}
+```
+
+**Configuration (`rayfin/.env`):**
+```bash
+VITE_RAYFIN_LLM_ENDPOINT=https://integrate.api.nvidia.com/v1
+VITE_RAYFIN_LLM_API_KEY=nvapi-...
+VITE_RAYFIN_LLM_MODEL=nvidia/nemotron-3-super-120b-a12b
+VITE_RAYFIN_LLM_PROXY=   # Set for production CORS proxy
+```
+
+**CRITICAL: CORS handling**
+- **Dev mode**: Vite dev proxy at `/api/proxy/llm` works
+- **Production**: Browser direct fetch fails because LLM APIs rarely return `Access-Control-Allow-Origin`. Set `VITE_RAYFIN_LLM_PROXY` to a CORS proxy URL (Cloudflare Worker, Azure Function, etc.)
+- Env vars are generated as `VITE_RAYFIN_LLM_*` (not `VITE_RAYFIN_PUBLIC_LLM_*`) by `rayfin env --framework vite`
+
+### 9.5 Extension Points
 - Add patterns to `parseIntent()` for new query types
 - Replace intent parser with LLM while keeping visual result rendering
+- Add streaming response support for real-time chat feel
 
 ---
 
@@ -543,6 +841,11 @@ npx rayfin up staticapp deploy
 3. **Auth failures** — Missing env vars, wrong workspace/item IDs, not running in Fabric iframe
 4. **Cache stale data** — Use `bypassCache: true` or `clearQueryCache()` when needed
 5. **Theme issues** — Hardcoded colors instead of CSS custom properties
+6. ⚠️ **SUMMARIZECOLUMNS group-by expressions** — `LEFT()` or `FORMAT()` are NOT valid in `SUMMARIZECOLUMNS` group-by. Only base column references. Use `GROUPBY` + `ADDCOLUMNS` instead for date extraction.
+7. ⚠️ **useState initializer timing** — Lazy `useState(() => ...)` runs on first render. If columns/measures haven't loaded yet, state initializes empty. Use `useEffect` to populate state after schema loads.
+8. ⚠️ **Text-type datetime columns** — OMOP models often store datetime as Text type (not DateTime). `DATEVALUE()` may fail for non-ISO strings. Use `LEFT(col, 10)` client-side.
+9. ⚠️ **LLM CORS in production** — Browser fetch to external LLM APIs fails due to missing CORS headers. Vite dev proxy works; production needs a CORS proxy configured via env var.
+10. ⚠️ **Filter state initialization** — When using `useState` + `useEffect` pattern for filters, always check `prev.some(f => f.id === id)` to avoid duplicate entries on re-render.
 
 ### 12.2 Performance Tips
 - SDK has built-in LRU caching — leverage it
