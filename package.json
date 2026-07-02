@@ -1,11 +1,27 @@
 {
-  "name": "fabric-data-app-poc",
-  "description": "This is a starter template for building Fabric Apps - Analytics web apps. Clone this repo locally and follow the steps below to get started.",
+  "name": "fabric-data-app",
+  "description": "Production-ready template for building Fabric Apps that connect to Power BI semantic models with dynamic DAX queries, auto-generated dashboards, and natural language Q&A",
+  "keywords": [
+    "fabric",
+    "power-bi",
+    "semantic-model",
+    "dax",
+    "analytics",
+    "dashboard",
+    "react",
+    "vite",
+    "typescript",
+    "tailwindcss"
+  ],
   "license": "MIT",
-  "author": "Microsoft",
+  "author": "Microsoft Fabric Team",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ankit-labs/fabric-data-app.git"
+  },
   "scripts": {
     "predev": "rayfin env --framework vite",
     "prebuild": "rayfin env --framework vite",
