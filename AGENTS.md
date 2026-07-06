@@ -9,7 +9,7 @@ A React app (Vite + Tailwind v4) that connects to **Power BI semantic models pub
 ```
 src/
 ├── main.tsx                        # App entry: Rayfin auth + AuthGate + ThemeProvider + ErrorBoundary
-├── App.tsx → DashboardPage
+├── App.tsx                         # Root component routing
 ├── global.css                      # Tailwind v4 @theme design tokens (light + dark)
 ├── fabric.generated.ts             # AUTO-GENERATED — do not edit
 ├── components/
@@ -43,7 +43,7 @@ scripts/open-fabric-portal.mjs      # Launches Playwright with Edge + LNA flags 
 ## Commands
 
 | Command | Purpose |
-|---|---|---|
+|---|---|
 | `npm run dev` | `rayfin env --framework vite` (predev) then `vite` |
 | `npm run build` | `npx fabric-app-data generate -o src/fabric.generated.ts` + `tsc -b --noCheck` + `vite build` |
 | `npm run build:fabric` | Same as `build` — used by `rayfin/rayfin.yml` deploy |
